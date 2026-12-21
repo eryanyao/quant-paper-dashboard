@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模拟组合 · 每日摘要</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101926;color:#eef4fa;font:16px/1.6 system-ui}main{max-width:1000px;margin:8vh auto;padding:0 24px}h1{font-size:clamp(30px,5vw,52px);margin:0}small,p{color:#aac0d4}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:30px 0 15px}article,figure{background:#182839;border:1px solid #304455;border-radius:12px;padding:18px;margin:0}strong{display:block;font-size:28px;color:#83e4cb}canvas{display:block;width:100%;height:230px}figcaption{margin-bottom:12px}</style><main><p>V2.2-R　／　每日延迟复盘</p><h1>模拟组合公开摘要</h1><small id="stamp">正在读取最近账本…</small><section id="metrics"></section><figure><figcaption>累计收益 · USDT</figcaption><canvas id="chart"></canvas><small>点表示已保存的账本快照，连线用于显示两个快照之间的变化。</small></figure></main><script>
+fetch('summary.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(s=>{
+const date=t=>new Date(t).toLocaleString('zh-SG',{timeZone:'Asia/Singapore',hour12:false});
+stamp.textContent='账本更新时间　'+date(s.asof)+'（新加坡）';
+for(const [k,v] of [['模拟权益 · USDT',s.equity.toFixed(4)],['累计收益 · USDT',s.pnl.toFixed(4)],['最大回撤',(100*s.drawdown).toFixed(2)+'%'],['模拟成交',s.orders+' 笔']]){
+const a=document.createElement('article'),b=document.createElement('strong');a.textContent=k;b.textContent=v;a.append(b);metrics.append(a)}
+function plot(){const c=chart,g=c.getContext('2d'),w=c.clientWidth,h=230,d=devicePixelRatio;c.width=w*d;c.height=h*d;g.scale(d,d);
+const data=s.history.map(([t,v])=>[Date.parse(t),v]),values=data.map(r=>r[1]),min=Math.min(0,...values),max=Math.max(.001,...values);
+g.font='12px system-ui';g.fillStyle='#aec2d4';for(let i=0;i<4;i++){let y=15+i*58;g.fillText((max-(max-min)*i/3).toFixed(3),0,y+4);g.fillRect(54,y,w-65,.4)}
+g.strokeStyle=g.fillStyle='#83e4cb';g.lineWidth=2;g.beginPath();let pts=data.map(([t,v])=>[56+(w-70)*(t-data[0][0])/(data.at(-1)[0]-data[0][0]||1),15+174*(max-v)/(max-min)]);pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();for(let [x,y] of pts){g.beginPath();g.arc(x,y,3,0,7);g.fill()}g.fillText(date(data[0][0]).split(' ')[0],54,216);g.textAlign='right';g.fillText(date(data.at(-1)[0]).split(' ')[0],w-8,216)}
+plot();window.addEventListener('resize',plot)
+}).catch(()=>stamp.textContent='暂时无法读取账本，请稍后刷新。')</script></html>
